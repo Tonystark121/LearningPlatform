@@ -1,36 +1,115 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# DevSwitch — Developer Learning HQ
 
-## Getting Started
+A private, collaborative learning platform for a group of developers who want to
+learn together, stay accountable, and transition into better technical roles.
+Think **GitHub + Notion + Discord + Linear**, purpose-built for a small dev
+circle.
 
-First, run the development server:
+> Learn together → Build together → Stay accountable → Become better developers
+
+## What's inside (Phase 1 + 2 features, all working)
+
+| Area | Features |
+| --- | --- |
+| **Auth** | Email/password accounts, JWT session cookies, route protection |
+| **Onboarding** | 4-step wizard: profile → career goal → skills → weekly commitment |
+| **Learning Journey** | Auto-generated roadmap from role templates (Backend, Frontend, Full Stack, DevOps, Salesforce, Data, AI + custom roles), phases → topics, progress tracking |
+| **Dashboard** | Today's focus, journey progress, streak, weekly goal %, level/XP, group pulse, activity feed |
+| **Tasks** | Statuses (todo / in progress / blocked / done), priorities, due dates, skills, **proof of work** (GitHub PR/commit/repo/demo/…) |
+| **Daily check-in** | < 60-second check-in, streak tracking, 14-day consistency strip, duplicate protection |
+| **Workspace** | Create/join via invite code, roles (owner/admin/mentor/member), member progress overview |
+| **Discussions** | 7 categories (question, idea, resource, career, architecture, help wanted, announcement), code blocks, replies, accepted answers, pinning |
+| **Knowledge Hub** | Share articles/videos/courses/repos with difficulty + tech tags, bookmarks |
+| **Gamification** | XP for meaningful actions, level curve, streaks — professional, not childish |
+
+## Tech stack
+
+- **Next.js 15** (App Router, server components) + **TypeScript** (strict)
+- **Tailwind CSS v4** with a custom dark developer-focused design system
+- **MongoDB** via **Mongoose** — works with MongoDB Atlas, a local MongoDB, or
+  a zero-setup embedded dev database
+- **Zod** for API validation, **jose** JWT sessions, **bcryptjs** password hashing
+
+Architecture: modular monolith. Server components read from the DB directly;
+mutations go through validated `/api/*` route handlers.
+
+## Quick start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 — that's it.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+With no `MONGODB_URI` set, the app starts an **embedded MongoDB**
+(mongodb-memory-server) persisted to `./data/db`, so you can use it
+immediately with zero database setup.
+(Requires downloading a MongoDB binary on first run.)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### Using a real MongoDB (recommended for your group)
 
-## Learn More
+1. Create a free cluster on [MongoDB Atlas](https://www.mongodb.com/atlas)
+   (or run MongoDB yourself / use any MongoDB-compatible server).
+2. Copy `.env.example` to `.env.local` and set:
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+MONGODB_URI=mongodb+srv://user:pass@cluster.mongodb.net/learning-platform
+AUTH_SECRET=$(openssl rand -hex 32)
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Demo data (optional)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run seed
+```
 
-## Deploy on Vercel
+Creates a demo workspace with two users —
+`rajeev@demo.dev` / `ankit@demo.dev` (password `demo1234`).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploying for your group
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Any Node host works (Vercel, Railway, Render, a VPS):
+
+1. Set `MONGODB_URI` (Atlas free tier is plenty for 5–20 people)
+   and `AUTH_SECRET` (required in production).
+2. `npm run build && npm start`
+
+First person registers, creates the workspace, and shares the **invite code**
+from the Workspace page. Everyone else registers and joins with the code.
+
+## Testing
+
+```bash
+npm test          # unit tests: progress, streak dates, levels, roadmap generation
+npm run smoke     # E2E smoke test over HTTP (run against a running server: BASE=http://localhost:3000)
+```
+
+## Project structure
+
+```
+src/
+  app/                 # routes
+    (app)/             # authenticated app shell (sidebar layout)
+      dashboard/  journey/  tasks/  checkin/
+      discussions/  resources/  workspace/
+    api/               # validated mutation endpoints
+    login/  register/  onboarding/
+  components/          # client + shared UI components
+  lib/                 # db, auth, service logic, roadmap templates, XP rules
+  models/              # Mongoose schemas (User, Workspace, Journey, Task, …)
+scripts/               # seed + smoke test
+tests/                 # unit tests (node:test)
+```
+
+## Roadmap (next phases)
+
+- **Phase 3 — Developer features:** GitHub activity integration, group projects, challenges
+- **Phase 4 — Intelligence:** AI learning assistant + weekly coach
+- **Phase 5 — Career:** skill matrix, career-readiness dashboard, interview prep
+
+Product decisions worth knowing:
+
+- Progress is driven by *doing* (topics, tasks, check-ins), never by vanity metrics.
+- Proof of work is attached to tasks — GitHub links are evidence, not a score.
+- Accountability is designed to be healthy: streaks and goals, no shaming.
