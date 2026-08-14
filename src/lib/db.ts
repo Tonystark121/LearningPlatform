@@ -15,7 +15,14 @@ async function resolveUri(): Promise<string> {
   if (cached.memUri) return cached.memUri;
   if (process.env.NODE_ENV === "production" && process.env.LP_ALLOW_MEMORY_DB !== "1") {
     throw new Error(
-      "MONGODB_URI is not set. Point it at your MongoDB (e.g. MongoDB Atlas) in .env.local"
+      "MONGODB_URI is not set. Serverless hosts (Vercel) have no persistent disk, so the " +
+        "embedded dev database can't run there. Create a free MongoDB Atlas cluster and set " +
+        "MONGODB_URI (and AUTH_SECRET) in your hosting provider's environment variables."
+    );
+  }
+  if (process.env.VERCEL) {
+    throw new Error(
+      "MONGODB_URI is not set. On Vercel, add it under Project → Settings → Environment Variables."
     );
   }
   // Development fallback: spin up an embedded MongoDB persisted to ./data/db

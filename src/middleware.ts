@@ -5,8 +5,16 @@ const COOKIE_NAME = "lp_token";
 const PUBLIC_PATHS = ["/", "/login", "/register"];
 
 function getSecret(): Uint8Array {
-  const secret =
-    process.env.AUTH_SECRET || "dev-only-secret-change-me-in-production-9f8e7d6c";
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "AUTH_SECRET is not set. Generate one with `openssl rand -hex 32` and add it to " +
+          "your hosting provider's environment variables."
+      );
+    }
+    return new TextEncoder().encode("dev-only-secret-change-me-in-production-9f8e7d6c");
+  }
   return new TextEncoder().encode(secret);
 }
 

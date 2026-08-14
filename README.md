@@ -69,11 +69,36 @@ Creates a demo workspace with two users —
 
 ## Deploying for your group
 
-Any Node host works (Vercel, Railway, Render, a VPS):
+### Deploy to Vercel (recommended)
 
-1. Set `MONGODB_URI` (Atlas free tier is plenty for 5–20 people)
-   and `AUTH_SECRET` (required in production).
-2. `npm run build && npm start`
+Serverless hosts have no persistent disk, so the embedded dev database does
+**not** work there — you need a real MongoDB first:
+
+1. **Database:** create a free M0 cluster on
+   [MongoDB Atlas](https://www.mongodb.com/atlas), add a database user, and
+   under *Network Access* allow `0.0.0.0/0` (Vercel's IPs change). Copy the
+   connection string from *Connect → Drivers*.
+2. **Import:** go to [vercel.com/new](https://vercel.com/new), sign in with
+   GitHub, and import this repository. Framework preset: **Next.js**
+   (auto-detected) — no build settings to change.
+3. **Environment variables** (Project → Settings → Environment Variables):
+
+   | Name | Value |
+   | --- | --- |
+   | `MONGODB_URI` | `mongodb+srv://user:pass@cluster…/learning-platform` |
+   | `AUTH_SECRET` | output of `openssl rand -hex 32` |
+
+4. **Deploy.** Your app is live at `https://<project>.vercel.app` — share
+   that link with your group.
+
+The app fails fast with a clear error if either variable is missing in
+production, so a half-configured deploy can't silently run insecurely.
+
+### Any other Node host (Railway, Render, VPS)
+
+Set the same two environment variables, then `npm run build && npm start`.
+
+### After deploying
 
 First person registers, creates the workspace, and shares the **invite code**
 from the Workspace page. Everyone else registers and joins with the code.
